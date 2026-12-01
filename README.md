@@ -97,10 +97,13 @@ sudo apt install qemu-system-x86 qemu-utils ovmf swtpm genisoimage
    place credentials or other sensitive files in the transfer directory.
 2. Start the VM with `bash scripts/windows-test-vm.sh /path/to/Windows11.iso`,
    install Windows, and install Teams. Later, start it without the ISO argument.
-   The VM's sparse 80 GB disk, firmware variables and TPM state persist in
+   The VM's sparse 120 GB disk, firmware variables and TPM state persist in
    `~/.local/share/mmaway-test-vm`; do not delete them while the VM is running.
-   The script allocates 4 CPUs and 8 GB RAM. `MMAWAY_VM_DIR` overrides this
-   location; if set, create the transfer CD in that directory instead.
+   The script allocates 4 CPUs and 12 GB RAM (Visual Studio needs more than 8 GB
+   and up to 80 GB of disk). `MMAWAY_VM_CPUS`, `MMAWAY_VM_RAM_MB` and
+   `MMAWAY_VM_DISK_SIZE` (used only when the disk is first created; grow an
+   existing one with `qemu-img resize`) override these. `MMAWAY_VM_DIR` overrides the
+   storage location; if set, create the transfer CD in that directory instead.
    `MMAWAY_VM_DISPLAY` selects a QEMU display backend and defaults to `gtk`.
 3. In the Windows guest, copy the files from the MMAway CD to a writable
    directory. Start PowerShell in that directory and run

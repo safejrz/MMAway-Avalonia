@@ -40,6 +40,12 @@ fi
 
 vm_dir=${MMAWAY_VM_DIR:-"$HOME/.local/share/mmaway-test-vm"}
 disk=$vm_dir/windows.qcow2
+# Visual Studio needs up to ~80 GB, so the default disk is 120G (sparse).
+# The disk size only applies when the image is first created; to grow an
+# existing image later: qemu-img resize "$disk" +20G, then extend the volume in Windows.
+disk_size=${MMAWAY_VM_DISK_SIZE:-120G}
+vm_ram_mb=${MMAWAY_VM_RAM_MB:-12288}
+vm_cpus=${MMAWAY_VM_CPUS:-4}
 vars=$vm_dir/OVMF_VARS.fd
 if [[ $vm_dir == *,* || $iso == *,* ]]; then
     echo "VM and ISO paths cannot contain commas in QEMU drive options." >&2
@@ -56,7 +62,7 @@ if ! flock -n 9; then
     exit 1
 fi
 if [[ ! -e $disk ]]; then
-    qemu-img create -f qcow2 "$disk" 80G
+    qemu-img create -f qcow2 "$disk" "$disk_size"
 fi
 if [[ ! -e $vars ]]; then
     cp -- "$vars_template" "$vars"
@@ -104,7 +110,7 @@ fi
 
 args=(
     -chardev "$vdagent_chardev"
-    -enable-kvm -machine q35,smm=on -cpu host -smp 4 -m 12288
+    -enable-kvm -machine q35,smm=on -cpu host -smp "$vm_cpus" -m "$vm_ram_mb"
     -drive "if=pflash,format=raw,unit=0,readonly=on,file=$code"
     -drive "if=pflash,format=raw,unit=1,file=$vars"
     -drive "if=ide,format=qcow2,file=$disk"
